@@ -1,6 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { isCensusPoint } from '../src/utils/censusCatalog.ts';
 import { isSnapshotDate } from '../src/utils/snapshotDate.ts';
 import { inPlanaltina } from '../src/utils/territory.ts';
 import { verifyPublishedCompanionResources } from './published-site-health.ts';
@@ -44,6 +45,7 @@ export function assessPublishedSnapshot(
   let realCount = 0;
   let verifiedCount = 0;
   let communityCount = 0;
+  let censusCount = 0;
   let oldest = 0;
   for (const value of payload.data) {
     if (!record(value) || typeof value.id !== 'string' || !value.id.trim() || seen.has(value.id)) {
@@ -72,18 +74,30 @@ export function assessPublishedSnapshot(
       /^osm-(node|way|relation)-[1-9]\d*$/.test(value.id) &&
       typeof meta.sourceUrl === 'string' &&
       /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/[1-9]\d*$/.test(meta.sourceUrl);
-    if ((!verified && !community) || !isSnapshotDate(meta.retrievedAt, now.getTime())) {
+    const census = isCensusPoint({
+      id: value.id,
+      provenanceMeta: {
+        provenance: typeof meta.provenance === 'string' ? meta.provenance : undefined,
+        verificationStatus: typeof meta.verificationStatus === 'string' ? meta.verificationStatus : undefined,
+        sourceUrl: typeof meta.sourceUrl === 'string' ? meta.sourceUrl : undefined,
+      },
+    });
+    if ((!verified && !community && !census) || !isSnapshotDate(meta.retrievedAt, now.getTime())) {
       throw new Error('Ponto real sem classificação de procedência ou data válida.');
     }
     realCount++;
     if (community) communityCount++;
+    if (census) censusCount++;
+    // Idade mede só a coleta verificada. Censo CNEFE e OSM comunitário não a renovam nem a envelhecem.
     if (verified) { verifiedCount++; oldest = Math.max(oldest, now.getTime() - Date.parse(meta.retrievedAt)); }
   }
+  const declaredCensus = payload.meta.censusCount;
   if (
     verifiedCount === 0 ||
     payload.meta.realCount !== realCount ||
     (payload.meta.verifiedCount !== undefined && payload.meta.verifiedCount !== verifiedCount) ||
     (payload.meta.communityCount !== undefined && payload.meta.communityCount !== communityCount) ||
+    (declaredCensus !== undefined ? declaredCensus !== censusCount : censusCount !== 0) ||
     payload.meta.demoCount !== demoCount
   ) {
     throw new Error('Contagens reais/DEMO inconsistentes no catálogo.');
