@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assessPublishedSnapshot } from '../scripts/snapshot-health.ts';
+import { censusPoints, CNEFE_SOURCE, isCensusPoint } from '../src/utils/censusCatalog.ts';
+import cnefeSnapshot from '../data/cnefe-2022-planaltina.json';
 
 const NOW = new Date('2026-10-19T15:00:00.000Z');
 const real = (retrievedAt: string) => ({
@@ -21,6 +23,7 @@ const payload = (retrievedAt: string, mode: 'live' | 'snapshot_fallback' = 'live
     realCount: 1,
     demoCount: 1,
     realSourceMode: mode,
+    censusCount: undefined as number | undefined,
   },
 });
 
@@ -59,6 +62,102 @@ describe('vigia do catálogo público', () => {
     ).toBe('stale');
   });
 
+
+  it('aceita estabelecimento CNEFE 2022 sem envelhecer a coleta verificada', () => {
+    const value = payload('2026-10-18T15:00:00.000Z');
+    const [census] = censusPoints({
+      municipality: '5217609',
+      year: 2022,
+      retrievedAt: '2026-09-01T15:00:00.000Z',
+      rows: [[
+        'cnefe-2022-123-abcdef012345',
+        'Escola de exemplo',
+        '4',
+        -15.4542,
+        -47.6029,
+        'Rua de exemplo, 1',
+        'BAIRRO EXEMPLO',
+      ]],
+    });
+    expect(isCensusPoint(census)).toBe(true);
+    value.data.push(census as (typeof value.data)[number]);
+    value.meta.realCount = 2;
+    value.meta.censusCount = 1;
+    const result = assessPublishedSnapshot(value, NOW);
+    expect(result.status).toBe('healthy');
+    expect(result.realCount).toBe(2);
+    expect(result.oldestAgeDays).toBe(1);
+    expect(result.sourceMode).toBe('live');
+  });
+
+  it('aceita o lote CNEFE municipal e conta contra censusCount', () => {
+    const now = new Date('2026-12-01T12:00:00.000Z');
+    const points = censusPoints(cnefeSnapshot);
+    const value = payload('2026-11-29T18:01:42.804Z', 'snapshot_fallback');
+    value.data.push(...points as (typeof value.data)[number][]);
+    value.meta.realCount = 1 + points.length;
+    value.meta.censusCount = points.length;
+    const result = assessPublishedSnapshot(value, now);
+    expect(points).toHaveLength(4353);
+    expect(points.every(isCensusPoint)).toBe(true);
+    expect(result).toMatchObject({
+      status: 'healthy',
+      realCount: 4354,
+      oldestAgeDays: 1,
+      sourceMode: 'snapshot_fallback',
+    });
+  });
+
+  it('rejeita censo divergente e oficial pendente que não é CNEFE', () => {
+    const [census] = censusPoints({
+      municipality: '5217609',
+      year: 2022,
+      retrievedAt: '2026-10-01T15:00:00.000Z',
+      rows: [[
+        'cnefe-2022-123-abcdef012345',
+        'Escola de exemplo',
+        '4',
+        -15.4542,
+        -47.6029,
+        'Rua de exemplo, 1',
+        'BAIRRO EXEMPLO',
+      ]],
+    });
+    const mismatched = payload('2026-10-18T15:00:00.000Z');
+    mismatched.data.push(census as (typeof mismatched.data)[number]);
+    mismatched.meta.realCount = 2;
+    mismatched.meta.censusCount = 0;
+    expect(() => assessPublishedSnapshot(mismatched, NOW)).toThrow(/Contagens/);
+
+    const undeclared = payload('2026-10-18T15:00:00.000Z');
+    undeclared.data.push(census as (typeof undeclared.data)[number]);
+    undeclared.meta.realCount = 2;
+    expect(() => assessPublishedSnapshot(undeclared, NOW)).toThrow(/Contagens/);
+
+    const staleDate = payload('2026-10-18T15:00:00.000Z');
+    staleDate.data.push({
+      ...census,
+      provenanceMeta: { ...census.provenanceMeta, retrievedAt: '2026-02-30T00:00:00.000Z' },
+    } as (typeof staleDate.data)[number]);
+    staleDate.meta.realCount = 2;
+    staleDate.meta.censusCount = 1;
+    expect(() => assessPublishedSnapshot(staleDate, NOW)).toThrow(/data válida/);
+
+    const impostor = payload('2026-10-18T15:00:00.000Z');
+    impostor.data.push({
+      ...real('2026-10-18T15:00:00.000Z'),
+      id: 'cnes-pendente',
+      provenanceMeta: {
+        provenance: 'official',
+        verificationStatus: 'pending',
+        retrievedAt: '2026-10-18T15:00:00.000Z',
+        sourceUrl: CNEFE_SOURCE,
+      },
+    } as (typeof impostor.data)[number]);
+    impostor.meta.realCount = 2;
+    impostor.meta.censusCount = 1;
+    expect(() => assessPublishedSnapshot(impostor, NOW)).toThrow(/classificação de procedência/);
+  });
 
   it('aceita ponto OSM comunitário sem promover a verificado e mantém idade da coleta oficial', () => {
     const value = payload('2026-10-18T15:00:00.000Z');
