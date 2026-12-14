@@ -11,6 +11,7 @@ O catálogo público agora prioriza **pontos reais, sem DEMO por padrão**. Os r
 
 - **Saúde real:** o adapter tenta consultar o **CNES/SES-GO** filtrado para o código municipal `521760`. Quando a fonte ao vivo responde, os registros válidos entram como `official`. Quando o órgão bloqueia ou fica indisponível, o projeto preserva somente um **último snapshot previamente validado**, classificado como `verified_open_data`, sem fingir que houve atualização ao vivo.
 - **OpenStreetMap colaborativo:** escolas geolocalizadas, lojas, bancos, serviços, órgãos e paradas de transporte nomeados na base OSM são selecionados pela malha IBGE e apresentados como `community` / `unverified`. **Não são verificados oficialmente**; consultar nome, fonte e localização antes de sair. O build consulta Overpass uma vez (não a cada visita) e, se falhar, mantém a camada CNES sem inventar pontos.
+- **CNEFE/IBGE:** registros históricos do Censo 2022 para estabelecimentos identificados, com coordenadas originais. São `official` / `pending`, não confirmação de funcionamento atual. Domicílios e obras não são publicados como destinos. Confira a ficha antes de se deslocar.
 - **DEMO:** os 20 pontos sintéticos permanecem apenas no repositório para teste da interface, sem publicação normal; podem ser exportados exclusivamente em homologação com `INCLUDE_DEMO_POINTS=true`.
 - **Pesquisa comercial e escolas:** a página `/fontes` conserva as listas institucionais de referência; somente entradas com geometria OSM e procedência registrada viram pins, sem geocodificação presumida. A lista escolar institucional não deve ser confundida com a cobertura dos pins mapeados.
 
@@ -85,7 +86,7 @@ npm run verify:pages
 npm run preview
 ```
 
-O `build:pages` gera um **snapshot auditável**. Ele exige pelo menos um ponto real verificável, vindo da fonte live ou do last-known-good. O JSON final informa `realCount`, `verifiedCount`, `communityCount`, `demoCount` (zero normalmente), município, código IBGE, modo de catálogo real e `realSourceMode` (`live` ou `snapshot_fallback`) para CNES.
+O `build:pages` gera um **snapshot auditável**. Ele exige pelo menos um ponto real verificável, vindo da fonte live ou do last-known-good. O JSON final informa `realCount`, `verifiedCount`, `communityCount`, `censusCount`, `demoCount` (zero normalmente), município, código IBGE, modo de catálogo real e `realSourceMode` (`live` ou `snapshot_fallback`) para CNES.
 
 **Proteção de configuração:** a publicação GitHub Pages sempre utiliza o snapshot
 estático verificado, inclusive se `VITE_API_BASE_URL` estiver definido no ambiente
