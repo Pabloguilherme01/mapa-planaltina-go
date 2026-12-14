@@ -32,7 +32,7 @@ const provenanceCards = [
     titleClass: 'text-[#355E3B]',
     icon: Building2,
     description:
-      'Registros publicados por órgãos públicos, com origem, identificador e data de coleta preservados. Nesta versão, estabelecimentos de saúde CNES/SES-GO entram aqui quando possuem coordenadas válidas.',
+      'Registros de órgãos públicos, com fonte, identificador e data de coleta. Incluem dados de saúde do CNES/SES-GO e registros históricos de estabelecimentos do CNEFE/IBGE (Censo 2022). Fonte oficial não garante atendimento atual.',
   },
   {
     title: '2. Dado aberto verificado',
@@ -41,7 +41,7 @@ const provenanceCards = [
     titleClass: 'text-blue-900',
     icon: FileCheck,
     description:
-      'Bases públicas auditáveis validadas por código censitário oficial, como a API IBGE 5217609 e snapshots de contingência cuja origem e geometria foram verificadas separadamente.',
+      'Dados públicos cuja origem, município e geometria foram conferidos. Quando a fonte está indisponível, a última cópia validada pode ser preservada; confira a data.',
   },
   {
     title: '3. Comunidade',
@@ -50,7 +50,7 @@ const provenanceCards = [
     titleClass: 'text-[#984E2E]',
     icon: ExternalLink,
     description:
-      'Feições e pesquisas colaborativas alimentadas por moradores e entidades da sociedade civil, sempre separadas de dados oficiais e sujeitas a curadoria.',
+      'Locais cadastrados no OpenStreetMap e outras referências colaborativas. Podem estar incompletos ou desatualizados e não equivalem a confirmação oficial.',
   },
   {
     title: '4. DEMO (Simulação)',
@@ -74,7 +74,7 @@ function statusBadge(source: SourceInfo) {
   if (source.verified) {
     return (
       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-        <CheckCircle2 size={12} /> Fonte Ativa
+        <CheckCircle2 size={12} /> Fonte verificada
       </span>
     );
   }
@@ -154,7 +154,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBackToMap }) => {
             O mapa publica <strong>pontos reais com procedência por registro</strong>. As fichas OSM são <strong>colaborativas e não verificadas oficialmente</strong>; pontos DEMO ficam restritos à homologação. Um registro só é publicado como real quando possui fonte auditável, data de coleta, classificação de procedência e coordenadas válidas.
           </p>
           <p>
-            Saúde vem do CNES/SES-GO; o CNEFE/IBGE amplia escolas, comércio e outros estabelecimentos com registros históricos do Censo 2022, sem confirmação de funcionamento atual. Somente coordenadas originais de estabelecimentos identificados são aceitas; domicílios e obras são excluídos. O OpenStreetMap complementa a cobertura. Se o CNES ficar indisponível, o último snapshot validado é preservado. Horários e contatos operacionais não são replicados; confirme atendimento antes do deslocamento.
+            Saúde vem do CNES/SES-GO; o CNEFE/IBGE amplia escolas, comércio e outros estabelecimentos com registros históricos do Censo 2022, sem confirmação de funcionamento atual. Somente coordenadas originais de estabelecimentos identificados são aceitas; domicílios e obras são excluídos. O OpenStreetMap complementa a cobertura. Se o CNES ficar indisponível, o último snapshot validado é preservado. Horários e contatos operacionais não são replicados; confirme atendimento antes do deslocamento. A ausência de um ponto no mapa não significa que o serviço não exista.
           </p>
         </div>
       </div>
@@ -219,7 +219,7 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBackToMap }) => {
       <section aria-labelledby="adapter-status-title">
         <div className="flex items-center justify-between gap-3 mb-3">
           <h2 id="adapter-status-title" className="text-xs font-bold uppercase tracking-wider text-[#355E3B]">
-            Status Real dos Adaptadores de Dados (SourceAdapter)
+            Situação das fontes de dados
           </h2>
           <button
             type="button"
@@ -227,13 +227,13 @@ export const SourcesPage: React.FC<SourcesPageProps> = ({ onBackToMap }) => {
             className="touch-target text-xs text-[#355E3B] font-bold flex items-center gap-1.5 hover:underline"
           >
             <RefreshCw size={13} className={isLoading ? 'animate-spin' : ''} />
-            <span>Atualizar Conexões</span>
+            <span>Consultar status</span>
           </button>
         </div>
 
         {isLoading ? (
           <div role="status" className="p-8 bg-white rounded-2xl border border-neutral-200 text-center text-xs text-neutral-500 animate-pulse">
-            Verificando adaptadores municipais...
+            Consultando informações sobre as fontes...
           </div>
         ) : error ? (
           <div role="alert" className="p-4 bg-rose-50 rounded-2xl border border-rose-200 text-xs text-rose-800">

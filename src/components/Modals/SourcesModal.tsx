@@ -85,10 +85,10 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
           <HelpCircle size={20} className="text-[#BA623D] shrink-0 mt-0.5" />
           <div className="text-xs leading-relaxed">
             <p className="font-bold text-[#78350F] mb-0.5">
-              Ressalva Institucional & Integridade de Dados:
+              Como interpretar os pontos do mapa
             </p>
             <p>
-              Oficial não implica auditado. Nesta versão, todos os pontos interativos do Mapa Planaltina GO são classificados como <strong>DEMO (simulação ilustrativa)</strong>. A indicação de fonte não garante precisão de horários, telefones ou endereços para deslocamento físico.
+              O catálogo prioriza <strong>registros reais com fonte identificada</strong>. Há dados oficiais de saúde, registros históricos do CNEFE/IBGE de 2022 e pontos colaborativos do OpenStreetMap. Pontos DEMO são simulações de teste e não representam destinos reais. Confira fonte, data, endereço e funcionamento antes de sair.
             </p>
           </div>
         </div>
@@ -111,7 +111,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
                 </span>
               </div>
               <p className="text-[11px] text-neutral-600 leading-tight">
-                Dados diretos de órgãos públicos do Estado de Goiás ou da Prefeitura de Planaltina, Goiás. Requer checagem de vigência normativa.
+                Registros de órgãos públicos, como CNES/SES-GO e CNEFE/IBGE. A origem oficial não confirma que o estabelecimento esteja em funcionamento hoje.
               </p>
             </div>
 
@@ -127,7 +127,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
                 </span>
               </div>
               <p className="text-[11px] text-neutral-600 leading-tight">
-                Bases públicas abertas validadas programmaticamente (ex: API Censo e Localidades IBGE 5217609 com id e UF checados).
+                Bases públicas com origem e dados conferidos, incluindo cópias de contingência. Consulte a data da coleta; verificado não significa atualizado em tempo real.
               </p>
             </div>
 
@@ -143,7 +143,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
                 </span>
               </div>
               <p className="text-[11px] text-neutral-600 leading-tight">
-                Registros voluntários de cidadãos e lideranças do Cerrado. Aguardando validação técnica cívica.
+                Registros colaborativos, como os do OpenStreetMap, sem verificação oficial de funcionamento ou atendimento.
               </p>
             </div>
 
@@ -152,7 +152,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#78350F] flex items-center gap-1.5">
                   <AlertCircle size={15} />
-                  4. DEMO (Simulação Vigente)
+                  4. DEMO (Simulação)
                 </span>
                 <span className="px-2 py-0.5 rounded-full bg-[#E5B744] text-[#121E14] text-[10px] font-extrabold uppercase">
                   Simulação
@@ -169,7 +169,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#355E3B]">
-              Estado Real dos Adaptadores (SourceAdapter)
+              Situação das fontes de dados
             </h3>
             <button
               type="button"
@@ -183,7 +183,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
 
           {isLoading ? (
             <div className="p-6 bg-neutral-50 rounded-2xl text-center text-xs text-neutral-500 animate-pulse">
-              Consultando adaptadores de dados...
+              Consultando informações sobre as fontes...
             </div>
           ) : error ? (
             <div className="p-4 bg-rose-50 rounded-xl text-xs text-rose-800">
@@ -236,7 +236,7 @@ export const SourcesModal: React.FC<SourcesModalProps> = ({ isOpen, onClose }) =
                   <div className="flex flex-wrap items-center gap-3 pt-1 text-[10px] text-neutral-500 font-medium border-t border-neutral-200/60">
                     <span>Licença: {src.license}</span>
                     <span>•</span>
-                    <span>Última consulta: {src.retrievedAt ? new Date(src.retrievedAt).toLocaleDateString('pt-BR') : 'Não consultado'}</span>
+                    <span>Data da coleta: {src.retrievedAt ? new Date(src.retrievedAt).toLocaleDateString('pt-BR') : 'Não consultado'}</span>
                   </div>
                 </div>
               ))}
