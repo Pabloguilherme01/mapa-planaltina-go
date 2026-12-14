@@ -294,7 +294,7 @@ test('desktop: catálogo publicado contém saúde real verificável, inclusive e
   if (cnesSource.status === 'snapshot_fallback') {
     await expect(cnesCard.getByText('Snapshot preservado', { exact: true })).toBeVisible();
   } else {
-    await expect(cnesCard.getByText('Fonte Ativa', { exact: true })).toBeVisible();
+    await expect(cnesCard.getByText('Fonte verificada', { exact: true })).toBeVisible();
   }
 });
 
