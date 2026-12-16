@@ -248,3 +248,10 @@ npm ci
 npx tsx scripts/snapshot-health.ts
 npm test -- tests/snapshot_health.test.ts tests/published_site_health.test.ts
 ```
+
+
+## Licença do código
+
+O código original deste repositório está disponível sob a [licença MIT](LICENSE).
+
+A licença MIT não se aplica a dados, snapshots, mapas, imagens, marcas, dependências ou outros materiais de terceiros. Esses materiais mantêm suas condições de uso e atribuição; consulte a [página de fontes](https://pabloguilherme01.github.io/mapa-planaltina-go/fontes/) e os avisos de cada origem. A ausência de licença declarada pela fonte não implica autorização de redistribuição.
